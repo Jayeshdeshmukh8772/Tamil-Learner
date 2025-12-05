@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Script Trainer — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Tamil Script Trainer</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="script-intro neo">
+        <h3 class="neon-text">Learn Tamil Letters</h3>
+        <p>Click on any letter to hear its pronunciation. Practice reading and writing Tamil script.</p>
+      </div>
+      <div class="letter-filter">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="vowels">Vowels</button>
+        <button class="filter-btn" data-filter="consonants">Consonants</button>
+      </div>
+      <div id="letters" class="letters-grid"></div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/tts.js"></script>
+  <script>
+    const letters = TAMIL_LETTERS;
+    const container = document.getElementById('letters');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    let currentFilter = 'all';
+    
+    function renderLetters(filter = 'all') {
+      container.innerHTML = '';
+      const filtered = filter === 'all' ? letters : 
+                      filter === 'vowels' ? letters.filter(l => l.type === 'vowel') :
+                      letters.filter(l => l.type === 'consonant');
+      
+      filtered.forEach(l => {
+        const card = document.createElement('div');
+        card.className = 'letter neo';
+        card.innerHTML = `
+          <div class='letter-big'>${l.letter}</div>
+          <div class='letter-trans'>${l.transliteration}</div>
+          <div class='letter-hint'>${l.pron_hint}</div>
+          <div class='letter-actions'>
+            <button class='btn neon' onclick="speakTamil('${escapeForSpeech(l.letter)}')">🔊 Play</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+    
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderLetters(currentFilter);
+      });
+    });
+    
+    renderLetters();
+  </script>
+</body>
+</html>

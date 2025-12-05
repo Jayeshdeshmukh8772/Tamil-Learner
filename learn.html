@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Learn — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Learn Tamil</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+        <a href="saved.html" class="btn">⭐ Saved</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="category-selector">
+        <label class="neon-text">Select Category:</label>
+        <select id="categorySelect" class="select-neo">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+      <h2 class="section-title neon-text">Category: <span id="catName">All</span></h2>
+      <div class="phrase-list" id="phraseList"></div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/tts.js"></script>
+  <script>
+    const list = document.getElementById('phraseList');
+    const catName = document.getElementById('catName');
+    const categorySelect = document.getElementById('categorySelect');
+    
+    // Populate category dropdown
+    const categories = Array.from(new Set(TAMIL_DATA.map(r => r.category))).sort();
+    categories.forEach(cat => {
+      const option = document.createElement('option');
+      option.value = cat;
+      option.textContent = cat;
+      categorySelect.appendChild(option);
+    });
+    
+    // Load category from localStorage or URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const selectedCat = localStorage.getItem('selectedCat') || urlParams.get('cat') || '';
+    if (selectedCat) {
+      categorySelect.value = selectedCat;
+    }
+    
+    function renderCategory(cat = '') {
+      catName.textContent = cat || 'All';
+      list.innerHTML = '';
+      const rows = cat ? TAMIL_DATA.filter(r => r.category === cat) : TAMIL_DATA;
+      
+      if (rows.length === 0) {
+        list.innerHTML = '<div class="neo" style="text-align: center; padding: 40px;">No phrases found in this category.</div>';
+        return;
+      }
+      
+      rows.forEach(w => {
+        const card = document.createElement('div');
+        card.className = 'phrase-card neo';
+        const showHindi = localStorage.getItem('showHindi') !== 'false';
+        const showMarathi = localStorage.getItem('showMarathi') !== 'false';
+        
+        let meanings = `<div class="phrase-meaning">${w.meaning_en}</div>`;
+        if (showHindi && w.meaning_hi) meanings += `<div class="phrase-meaning-hi">${w.meaning_hi}</div>`;
+        if (showMarathi && w.meaning_mr) meanings += `<div class="phrase-meaning-mr">${w.meaning_mr}</div>`;
+        
+        card.innerHTML = `
+          <div class="phrase-head"><strong>${w.english}</strong></div>
+          <div class="phrase-tamil">${w.tamil}</div>
+          <div class="phrase-trans">${w.transliteration}</div>
+          <div class="phrase-hint"><em>${w.pron_hint}</em></div>
+          ${meanings}
+          <div class="phrase-actions">
+            <button class="btn neon" onclick="speakTamil('${escapeForSpeech(w.tamil)}')">🔊 Play Audio</button>
+            <button class="btn" onclick="savePhrase('${w.id}')">⭐ Save</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+    
+    categorySelect.addEventListener('change', (e) => {
+      localStorage.setItem('selectedCat', e.target.value);
+      renderCategory(e.target.value);
+    });
+    
+    renderCategory(selectedCat);
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Quiz</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div id="quizArea" class="quiz-container">
+        <div id="quizStart" class="quiz-start neo">
+          <h2 class="neon-text">Test Your Tamil Knowledge</h2>
+          <p>Choose a quiz type to begin:</p>
+          <div class="quiz-types">
+            <button class="btn neon quiz-type-btn" data-type="mcq">Multiple Choice</button>
+            <button class="btn neon quiz-type-btn" data-type="fill">Fill in the Blank</button>
+            <button class="btn neon quiz-type-btn" data-type="translation">Translation</button>
+          </div>
+        </div>
+        <div id="quizQuestion" class="quiz-question neo" style="display: none;">
+          <div class="quiz-progress">
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div class="progress-text">
+              <span id="questionNum">1</span> / <span id="totalQuestions">10</span>
+            </div>
+          </div>
+          <div id="questionContent" class="question-content"></div>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div id="quizAnswer" class="quiz-answer" style="display: none;"></div>
+          <div class="quiz-controls">
+            <button id="btnSubmit" class="btn neon">Submit Answer</button>
+            <button id="btnNext" class="btn neon" style="display: none;">Next Question</button>
+          </div>
+        </div>
+        <div id="quizResult" class="quiz-result neo" style="display: none;">
+          <h2 class="neon-text">Quiz Complete!</h2>
+          <div class="result-score">
+            <div class="score-label">Your Score:</div>
+            <div id="finalScore" class="score-big">0%</div>
+          </div>
+          <div id="resultDetails" class="result-details"></div>
+          <button id="btnRestart" class="btn neon">Take Another Quiz</button>
+        </div>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

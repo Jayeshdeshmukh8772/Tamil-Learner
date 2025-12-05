@@ -1,0 +1,13 @@
+[
+  {"name":"Office","description":"Office and workplace phrases","icon":"💼"},
+  {"name":"Travel","description":"Travel and transportation","icon":"🚗"},
+  {"name":"Food","description":"Food and dining","icon":"🍽️"},
+  {"name":"Shopping","description":"Shopping and markets","icon":"🛒"},
+  {"name":"Emergency","description":"Emergency situations","icon":"🚨"},
+  {"name":"Common","description":"Common everyday phrases","icon":"💬"},
+  {"name":"PG","description":"PG and accommodation","icon":"🏠"},
+  {"name":"Social","description":"Social interactions","icon":"👥"},
+  {"name":"Numbers","description":"Numbers and counting","icon":"🔢"},
+  {"name":"Time","description":"Time and periods","icon":"⏰"}
+]
+

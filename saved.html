@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saved — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Saved Phrases</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="saved-header neo">
+        <h2 class="neon-text">Your Saved Phrases</h2>
+        <p id="savedCount">0 phrases saved</p>
+      </div>
+      <div id="savedList" class="phrase-list"></div>
+      <div id="emptyState" class="empty-state neo" style="display: none;">
+        <div class="empty-icon">⭐</div>
+        <h3>No saved phrases yet</h3>
+        <p>Start learning and save your favorite phrases!</p>
+        <a href="learn.html" class="btn neon">Browse Phrases</a>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/tts.js"></script>
+  <script>
+    function renderSaved() {
+      const saved = JSON.parse(localStorage.getItem('savedPhrases') || '[]');
+      const out = document.getElementById('savedList');
+      const emptyState = document.getElementById('emptyState');
+      const savedCount = document.getElementById('savedCount');
+      
+      out.innerHTML = '';
+      
+      if (saved.length === 0) {
+        emptyState.style.display = 'block';
+        savedCount.textContent = '0 phrases saved';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      savedCount.textContent = `${saved.length} phrase${saved.length !== 1 ? 's' : ''} saved`;
+      
+      saved.forEach(item => {
+        let phrase;
+        if (typeof item === 'string') {
+          // Old format: just ID
+          phrase = TAMIL_DATA.find(x => x.id === item);
+        } else {
+          // New format: object (from OCR)
+          phrase = item;
+        }
+        
+        if (!phrase) return;
+        
+        const card = document.createElement('div');
+        card.className = 'phrase-card neo';
+        const showHindi = localStorage.getItem('showHindi') !== 'false';
+        const showMarathi = localStorage.getItem('showMarathi') !== 'false';
+        
+        let meanings = `<div class="phrase-meaning">${phrase.meaning_en || 'N/A'}</div>`;
+        if (showHindi && phrase.meaning_hi) meanings += `<div class="phrase-meaning-hi">${phrase.meaning_hi}</div>`;
+        if (showMarathi && phrase.meaning_mr) meanings += `<div class="phrase-meaning-mr">${phrase.meaning_mr}</div>`;
+        
+        card.innerHTML = `
+          <div class="phrase-head">
+            <strong>${phrase.english || 'Unknown'}</strong>
+            <button class="btn-icon" onclick="removeSaved('${phrase.id || item}')" title="Remove">✕</button>
+          </div>
+          <div class="phrase-tamil">${phrase.tamil || 'N/A'}</div>
+          <div class="phrase-trans">${phrase.transliteration || 'N/A'}</div>
+          ${phrase.pron_hint ? `<div class="phrase-hint"><em>${phrase.pron_hint}</em></div>` : ''}
+          ${meanings}
+          <div class="phrase-actions">
+            <button class="btn neon" onclick="speakTamil('${escapeForSpeech(phrase.tamil || '')}')">🔊 Play Audio</button>
+          </div>
+        `;
+        out.appendChild(card);
+      });
+    }
+    
+    function removeSaved(id) {
+      const saved = JSON.parse(localStorage.getItem('savedPhrases') || '[]');
+      const filtered = saved.filter(item => {
+        if (typeof item === 'string') return item !== id;
+        return item.id !== id;
+      });
+      localStorage.setItem('savedPhrases', JSON.stringify(filtered));
+      renderSaved();
+    }
+    
+    window.removeSaved = removeSaved;
+    renderSaved();
+  </script>
+</body>
+</html>

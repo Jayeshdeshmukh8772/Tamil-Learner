@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Settings — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Settings</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="settings-section neo">
+        <h3 class="neon-text">Language Preferences</h3>
+        <div class="setting-item">
+          <label class="setting-label">
+            <input type="checkbox" id="showHindi" />
+            <span>Show Hindi Meaning</span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label class="setting-label">
+            <input type="checkbox" id="showMarathi" />
+            <span>Show Marathi Meaning</span>
+          </label>
+        </div>
+      </div>
+      
+      <div class="settings-section neo">
+        <h3 class="neon-text">Audio Settings</h3>
+        <div class="setting-item">
+          <label class="setting-label">
+            Audio Speed
+            <div class="slider-container">
+              <input id="audioSpeed" type="range" min="0.6" max="1.4" step="0.1" value="1" />
+              <span id="audioSpeedValue">1.0x</span>
+            </div>
+          </label>
+        </div>
+      </div>
+      
+      <div class="settings-section neo">
+        <h3 class="neon-text">Display Settings</h3>
+        <div class="setting-item">
+          <label class="setting-label">
+            <input type="checkbox" id="darkMode" checked disabled />
+            <span>Dark Mode (Default)</span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label class="setting-label">
+            Neon Intensity
+            <div class="slider-container">
+              <input id="neonIntensity" type="range" min="0" max="100" step="10" value="100" />
+              <span id="neonIntensityValue">100%</span>
+            </div>
+          </label>
+        </div>
+      </div>
+      
+      <div class="settings-section neo">
+        <h3 class="neon-text">Learning Settings</h3>
+        <div class="setting-item">
+          <label class="setting-label">
+            <input type="checkbox" id="offlineMode" />
+            <span>Enable Offline Mode</span>
+          </label>
+          <p class="setting-hint">Cache content for offline learning</p>
+        </div>
+      </div>
+      
+      <div class="settings-section neo danger">
+        <h3 class="neon-text">Data Management</h3>
+        <div class="setting-item">
+          <button id="resetProgress" class="btn">Reset All Progress</button>
+          <p class="setting-hint">This will delete all your learning progress, streaks, and saved phrases.</p>
+        </div>
+        <div class="setting-item">
+          <button id="exportData" class="btn">Export Data</button>
+          <button id="importData" class="btn" style="margin-left: 8px;">Import Data</button>
+        </div>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+  
+  <script>
+    // Load saved settings
+    const showHindi = document.getElementById('showHindi');
+    const showMarathi = document.getElementById('showMarathi');
+    const audioSpeed = document.getElementById('audioSpeed');
+    const audioSpeedValue = document.getElementById('audioSpeedValue');
+    const neonIntensity = document.getElementById('neonIntensity');
+    const neonIntensityValue = document.getElementById('neonIntensityValue');
+    const offlineMode = document.getElementById('offlineMode');
+    const resetProgress = document.getElementById('resetProgress');
+    const exportData = document.getElementById('exportData');
+    const importData = document.getElementById('importData');
+    
+    // Load from localStorage
+    showHindi.checked = localStorage.getItem('showHindi') !== 'false';
+    showMarathi.checked = localStorage.getItem('showMarathi') !== 'false';
+    audioSpeed.value = localStorage.getItem('audioSpeed') || '1';
+    audioSpeedValue.textContent = audioSpeed.value + 'x';
+    neonIntensity.value = localStorage.getItem('neonIntensity') || '100';
+    neonIntensityValue.textContent = neonIntensity.value + '%';
+    offlineMode.checked = localStorage.getItem('offlineMode') === 'true';
+    
+    // Save settings
+    showHindi.addEventListener('change', (e) => {
+      localStorage.setItem('showHindi', e.target.checked);
+    });
+    
+    showMarathi.addEventListener('change', (e) => {
+      localStorage.setItem('showMarathi', e.target.checked);
+    });
+    
+    audioSpeed.addEventListener('input', (e) => {
+      localStorage.setItem('audioSpeed', e.target.value);
+      audioSpeedValue.textContent = e.target.value + 'x';
+    });
+    
+    neonIntensity.addEventListener('input', (e) => {
+      localStorage.setItem('neonIntensity', e.target.value);
+      neonIntensityValue.textContent = e.target.value + '%';
+      document.documentElement.style.setProperty('--neon-opacity', e.target.value / 100);
+    });
+    
+    offlineMode.addEventListener('change', (e) => {
+      localStorage.setItem('offlineMode', e.target.checked);
+      if (e.target.checked) {
+        alert('Offline mode enabled. Content will be cached for offline use.');
+      }
+    });
+    
+    resetProgress.addEventListener('click', () => {
+      if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+        localStorage.clear();
+        alert('All progress has been reset.');
+        location.reload();
+      }
+    });
+    
+    exportData.addEventListener('click', () => {
+      const data = {
+        xp: localStorage.getItem('xp'),
+        streak: localStorage.getItem('streak'),
+        lessonsDone: localStorage.getItem('lessonsDone'),
+        savedPhrases: localStorage.getItem('savedPhrases'),
+        flashcards: localStorage.getItem('tlp_flashcards'),
+        completedDays: localStorage.getItem('completedDays'),
+        settings: {
+          showHindi: localStorage.getItem('showHindi'),
+          showMarathi: localStorage.getItem('showMarathi'),
+          audioSpeed: localStorage.getItem('audioSpeed')
+        }
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tamil-learner-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    
+    importData.addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            Object.keys(data).forEach(key => {
+              if (key === 'settings') {
+                Object.keys(data.settings).forEach(setting => {
+                  localStorage.setItem(setting, data.settings[setting]);
+                });
+              } else {
+                localStorage.setItem(key, typeof data[key] === 'object' ? JSON.stringify(data[key]) : data[key]);
+              }
+            });
+            alert('Data imported successfully!');
+            location.reload();
+          } catch (error) {
+            alert('Error importing data: ' + error.message);
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    });
+  </script>
+</body>
+</html>

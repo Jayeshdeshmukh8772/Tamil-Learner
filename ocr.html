@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OCR Translator — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">OCR Translator</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="ocr-section">
+        <div class="upload-area neo">
+          <h3 class="neon-text">Upload Image</h3>
+          <div class="upload-box">
+            <input id="fileInput" type="file" accept="image/*" style="display: none;" />
+            <label for="fileInput" class="upload-label">
+              <div class="upload-icon">📷</div>
+              <div>Click to select image or drag & drop</div>
+              <div class="upload-hint">Supports JPG, PNG, GIF</div>
+            </label>
+            <div id="imagePreview" class="image-preview" style="display: none;">
+              <img id="previewImg" src="" alt="Preview" />
+              <button id="removeImage" class="btn">✕ Remove</button>
+            </div>
+          </div>
+          <div class="upload-actions">
+            <button id="btnProcess" class="btn neon" disabled>🔍 Process Image</button>
+            <button id="btnCamera" class="btn">📸 Use Camera</button>
+          </div>
+        </div>
+        
+        <div id="ocrResult" class="ocr-result neo" style="display: none;">
+          <h3 class="neon-text">Translation Result</h3>
+          <div class="result-section">
+            <div class="result-label">Tamil Text:</div>
+            <div id="tamilText" class="result-text tamil-text"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">Transliteration:</div>
+            <div id="transliteration" class="result-text"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">Hinglish Pronunciation:</div>
+            <div id="pronunciation" class="result-text"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">English Meaning:</div>
+            <div id="englishMeaning" class="result-text"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">Hindi Meaning:</div>
+            <div id="hindiMeaning" class="result-text"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">Marathi Meaning:</div>
+            <div id="marathiMeaning" class="result-text"></div>
+          </div>
+          <div class="result-actions">
+            <button id="playAudio" class="btn neon">🔊 Play Audio</button>
+            <button id="saveResult" class="btn">⭐ Save Phrase</button>
+          </div>
+        </div>
+        
+        <div id="loading" class="loading neo" style="display: none;">
+          <div class="spinner"></div>
+          <div>Processing image...</div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/ocr.js"></script>
+  <script src="js/tts.js"></script>
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadLabel = document.querySelector('.upload-label');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const removeImage = document.getElementById('removeImage');
+    const btnProcess = document.getElementById('btnProcess');
+    const btnCamera = document.getElementById('btnCamera');
+    const ocrResult = document.getElementById('ocrResult');
+    const loading = document.getElementById('loading');
+    
+    let currentImageData = null;
+    
+    // File input handler
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        handleImageFile(file);
+      }
+    });
+    
+    // Drag and drop
+    uploadLabel.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadLabel.classList.add('dragover');
+    });
+    
+    uploadLabel.addEventListener('dragleave', () => {
+      uploadLabel.classList.remove('dragover');
+    });
+    
+    uploadLabel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadLabel.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        fileInput.files = e.dataTransfer.files;
+        handleImageFile(file);
+      }
+    });
+    
+    function handleImageFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        imagePreview.style.display = 'block';
+        uploadLabel.style.display = 'none';
+        btnProcess.disabled = false;
+        currentImageData = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    
+    removeImage.addEventListener('click', () => {
+      imagePreview.style.display = 'none';
+      uploadLabel.style.display = 'block';
+      fileInput.value = '';
+      btnProcess.disabled = true;
+      ocrResult.style.display = 'none';
+      currentImageData = null;
+    });
+    
+    btnProcess.addEventListener('click', async () => {
+      if (!currentImageData) {
+        alert('Please select an image first');
+        return;
+      }
+      
+      loading.style.display = 'block';
+      ocrResult.style.display = 'none';
+      
+      try {
+        const res = await processImage(currentImageData);
+        loading.style.display = 'none';
+        
+        if (res.error) {
+          alert('Error: ' + res.error);
+          return;
+        }
+        
+        // Display results
+        document.getElementById('tamilText').textContent = res.tamil || 'Not detected';
+        document.getElementById('transliteration').textContent = res.transliteration || 'N/A';
+        document.getElementById('pronunciation').textContent = res.pronunciation || 'N/A';
+        document.getElementById('englishMeaning').textContent = res.meaning_en || 'N/A';
+        document.getElementById('hindiMeaning').textContent = res.meaning_hi || 'N/A';
+        document.getElementById('marathiMeaning').textContent = res.meaning_mr || 'N/A';
+        
+        ocrResult.style.display = 'block';
+        
+        // Store result for audio/save
+        window.currentOCRResult = res;
+      } catch (error) {
+        loading.style.display = 'none';
+        alert('Error processing image: ' + error.message);
+      }
+    });
+    
+    btnCamera.addEventListener('click', () => {
+      alert('Camera feature requires backend API. Please upload an image file.');
+    });
+    
+    document.getElementById('playAudio')?.addEventListener('click', () => {
+      if (window.currentOCRResult && window.currentOCRResult.tamil) {
+        speakTamil(window.currentOCRResult.tamil);
+      }
+    });
+    
+    document.getElementById('saveResult')?.addEventListener('click', () => {
+      if (window.currentOCRResult) {
+        // Create a phrase object and save it
+        const saved = JSON.parse(localStorage.getItem('savedPhrases') || '[]');
+        const phraseId = 'ocr_' + Date.now();
+        saved.push({
+          id: phraseId,
+          ...window.currentOCRResult,
+          savedAt: new Date().toISOString()
+        });
+        localStorage.setItem('savedPhrases', JSON.stringify(saved));
+        alert('Phrase saved!');
+      }
+    });
+  </script>
+</body>
+</html>

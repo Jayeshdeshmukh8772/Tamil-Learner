@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lessons — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">10-Day Course</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="course-header neo">
+        <h2 class="neon-text">10-Day Tamil Learning Course</h2>
+        <p>Complete structured lessons to master essential Tamil phrases</p>
+        <div class="course-progress">
+          <div class="progress-label">Course Progress</div>
+          <div class="progress-bar">
+            <div id="courseProgressFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-text" id="courseProgressText">0% Complete</div>
+        </div>
+      </div>
+      
+      <div id="course" class="course-lessons"></div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/lessons.js"></script>
+  <script>
+    const course = window.__LESSONS || {};
+    const el = document.getElementById('course');
+    const progressFill = document.getElementById('courseProgressFill');
+    const progressText = document.getElementById('courseProgressText');
+    
+    // Calculate progress
+    const completedDays = JSON.parse(localStorage.getItem('completedDays') || '[]');
+    const totalDays = Object.keys(course).length;
+    const progress = totalDays ? (completedDays.length / totalDays) * 100 : 0;
+    progressFill.style.width = progress + '%';
+    progressText.textContent = Math.round(progress) + '% Complete';
+    
+    Object.keys(course).forEach((dayKey, index) => {
+      const dayNum = index + 1;
+      const isCompleted = completedDays.includes(dayNum);
+      const card = document.createElement('div');
+      card.className = 'lesson-card neo' + (isCompleted ? ' completed' : '');
+      card.innerHTML = `
+        <div class="lesson-header">
+          <div class="lesson-number">Day ${dayNum}</div>
+          <div class="lesson-status">${isCompleted ? '✓ Completed' : '○ Pending'}</div>
+        </div>
+        <h4 class="lesson-title">${dayKey}</h4>
+        <div class="lesson-topics">
+          ${Array.isArray(course[dayKey]) ? course[dayKey].map(topic => `<span class="topic-tag">${topic}</span>`).join('') : course[dayKey]}
+        </div>
+        <div class="lesson-actions">
+          <button class="btn ${isCompleted ? '' : 'neon'}" onclick="startLesson(${dayNum})">
+            ${isCompleted ? 'Review' : 'Start Lesson'}
+          </button>
+        </div>
+      `;
+      el.appendChild(card);
+    });
+    
+    function startLesson(dayNum) {
+      const dayKey = Object.keys(course)[dayNum - 1];
+      const topics = course[dayKey];
+      
+      // Filter phrases by topics/categories
+      const lessonPhrases = TAMIL_DATA.filter(phrase => {
+        if (Array.isArray(topics)) {
+          return topics.some(topic => 
+            phrase.category.toLowerCase().includes(topic.toLowerCase()) ||
+            phrase.subcategory.toLowerCase().includes(topic.toLowerCase()) ||
+            phrase.english.toLowerCase().includes(topic.toLowerCase())
+          );
+        }
+        return true;
+      });
+      
+      // Store lesson data and redirect
+      localStorage.setItem('currentLesson', JSON.stringify({
+        day: dayNum,
+        dayKey: dayKey,
+        phrases: lessonPhrases
+      }));
+      
+      // Redirect to learn page with lesson filter
+      window.location.href = `learn.html?lesson=${dayNum}`;
+    }
+    
+    window.startLesson = startLesson;
+  </script>
+</body>
+</html>

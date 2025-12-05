@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flashcards — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Flashcards</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="flashcard-stats">
+        <div class="stat-mini neo">
+          <div class="stat-label">Due Today</div>
+          <div class="stat-number" id="dueCount">0</div>
+        </div>
+        <div class="stat-mini neo">
+          <div class="stat-label">Mastered</div>
+          <div class="stat-number" id="masteredCount">0</div>
+        </div>
+        <div class="stat-mini neo">
+          <div class="stat-label">Learning</div>
+          <div class="stat-number" id="learningCount">0</div>
+        </div>
+      </div>
+      
+      <div id="cardArea" class="card-area neo">
+        <div class="card-flip">
+          <div class="card-front">
+            <div class="card-prompt">Click to flip</div>
+            <div id="cardQuestion" class="card-question"></div>
+          </div>
+          <div class="card-back" style="display: none;">
+            <div id="cardAnswer" class="card-answer"></div>
+            <div id="cardDetails" class="card-details"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-controls">
+        <button id="btnAgain" class="btn grade-btn again">Again</button>
+        <button id="btnHard" class="btn grade-btn hard">Hard</button>
+        <button id="btnGood" class="btn grade-btn good">Good</button>
+        <button id="btnEasy" class="btn grade-btn easy">Easy</button>
+      </div>
+      
+      <div class="card-info neo">
+        <p><strong>How to use:</strong> Click the card to see the answer, then rate how well you remembered it.</p>
+        <p><strong>Spaced Repetition:</strong> Cards you know well will appear less frequently, while difficult cards will show up more often.</p>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/flashcards.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Speak Practice — Tamil Learner Pro</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/neon-dashboard.css">
+  <link rel="stylesheet" href="css/neomorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="dark">
+  <div class="app">
+    <header class="topbar neon-card">
+      <div class="brand">Speak Practice</div>
+      <nav class="top-actions">
+        <a href="index.html" class="btn">🏠 Dashboard</a>
+      </nav>
+    </header>
+    <main class="container">
+      <div class="speak-practice">
+        <div class="speak-card neo">
+          <h3 class="neon-text">Target Phrase</h3>
+          <div id="targetPhrase" class="target-phrase">நான் தமிழ் கொஞ்சம் தான் தெரியும்</div>
+          <div class="target-trans">Naan Tamil konjam thaan theriyum</div>
+          <div class="target-meaning">I know a little Tamil</div>
+          
+          <div class="phrase-selector">
+            <label class="neon-text">Practice Phrase:</label>
+            <select id="phraseSelect" class="select-neo">
+              <option value="">Select a phrase...</option>
+            </select>
+          </div>
+          
+          <div class="controls">
+            <button id="playTarget" class="btn neon">🔊 Play Target</button>
+            <button id="playSlow" class="btn">🐌 Slow Playback</button>
+            <button id="startRec" class="btn neon mic-btn">🎤 Start Recording</button>
+          </div>
+          
+          <div id="waveform" class="waveform"></div>
+          
+          <div id="result" class="result neo">
+            <div class="result-label">Your Pronunciation:</div>
+            <div id="userPhrase" class="user-phrase"></div>
+            <div class="score-container">
+              <div class="score-label">Accuracy Score:</div>
+              <div id="score" class="score-value">0%</div>
+            </div>
+            <button id="tryAgain" class="btn neon" style="display: none; margin-top: 12px;">Try Again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer neo small">
+      <a href="index.html">← Back to Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="js/tamil-data.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/stt.js"></script>
+  <script>
+    const target = document.getElementById('targetPhrase');
+    const targetTrans = document.querySelector('.target-trans');
+    const targetMeaning = document.querySelector('.target-meaning');
+    const phraseSelect = document.getElementById('phraseSelect');
+    const startRec = document.getElementById('startRec');
+    const playTarget = document.getElementById('playTarget');
+    const playSlow = document.getElementById('playSlow');
+    const result = document.getElementById('result');
+    const userPhrase = document.getElementById('userPhrase');
+    const score = document.getElementById('score');
+    const tryAgain = document.getElementById('tryAgain');
+    const waveform = document.getElementById('waveform');
+    
+    let isRecording = false;
+    let currentPhrase = null;
+    
+    // Populate phrase selector
+    TAMIL_DATA.forEach(phrase => {
+      const option = document.createElement('option');
+      option.value = phrase.id;
+      option.textContent = `${phrase.english} - ${phrase.tamil}`;
+      phraseSelect.appendChild(option);
+    });
+    
+    phraseSelect.addEventListener('change', (e) => {
+      const phraseId = e.target.value;
+      if (!phraseId) return;
+      
+      currentPhrase = TAMIL_DATA.find(p => p.id === phraseId);
+      if (currentPhrase) {
+        target.textContent = currentPhrase.tamil;
+        targetTrans.textContent = currentPhrase.transliteration;
+        targetMeaning.textContent = currentPhrase.meaning_en;
+        result.style.display = 'none';
+      }
+    });
+    
+    playTarget.addEventListener('click', () => {
+      if (currentPhrase) {
+        speakTamil(currentPhrase.tamil);
+      } else {
+        speakTamil(target.textContent);
+      }
+    });
+    
+    playSlow.addEventListener('click', () => {
+      const text = currentPhrase ? currentPhrase.tamil : target.textContent;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ta-IN';
+      utter.rate = 0.6;
+      speechSynthesis.speak(utter);
+    });
+    
+    startRec.addEventListener('click', async () => {
+      if (isRecording) {
+        // Stop recording
+        isRecording = false;
+        startRec.textContent = '🎤 Start Recording';
+        startRec.classList.remove('recording');
+        return;
+      }
+      
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Speech recognition not supported in your browser. Please use Chrome or Edge.');
+        return;
+      }
+      
+      isRecording = true;
+      startRec.textContent = '⏹️ Stop Recording';
+      startRec.classList.add('recording');
+      waveform.classList.add('active');
+      
+      try {
+        const res = await recognizeTamilOnce();
+        isRecording = false;
+        startRec.textContent = '🎤 Start Recording';
+        startRec.classList.remove('recording');
+        waveform.classList.remove('active');
+        
+        if (res) {
+          userPhrase.textContent = res;
+          const targetText = currentPhrase ? currentPhrase.tamil : target.textContent;
+          const accuracy = computeSimpleScore(normalizeTamil(res), normalizeTamil(targetText));
+          const scorePercent = Math.round(accuracy * 100);
+          score.textContent = scorePercent + '%';
+          score.className = 'score-value ' + (scorePercent >= 70 ? 'good' : scorePercent >= 40 ? 'medium' : 'poor');
+          result.style.display = 'block';
+          tryAgain.style.display = 'inline-block';
+        } else {
+          userPhrase.textContent = 'No speech detected. Please try again.';
+          score.textContent = '0%';
+          result.style.display = 'block';
+        }
+      } catch (error) {
+        isRecording = false;
+        startRec.textContent = '🎤 Start Recording';
+        startRec.classList.remove('recording');
+        waveform.classList.remove('active');
+        alert('Error: ' + error.message);
+      }
+    });
+    
+    tryAgain.addEventListener('click', () => {
+      result.style.display = 'none';
+      userPhrase.textContent = '';
+      score.textContent = '0%';
+    });
+  </script>
+</body>
+</html>
